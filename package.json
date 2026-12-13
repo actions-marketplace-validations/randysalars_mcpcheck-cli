@@ -33,5 +33,9 @@
     "security",
     "cli",
     "offline"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/randysalars/mcpcheck-cli.git"
+  }
 }
