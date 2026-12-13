@@ -133,6 +133,14 @@ const SECRET_PATTERNS = [
   },
 ];
 
+const COMPILED_SECRET_PATTERNS = SECRET_PATTERNS.map((def) => ({
+  ...def,
+  globalPattern: new RegExp(
+    def.pattern.source,
+    def.pattern.flags.includes('g') ? def.pattern.flags : `${def.pattern.flags}g`,
+  ),
+}));
+
 const PROMPT_INJECTION_PATTERNS = [
   {
     id: 'INJ-OVR-001',
@@ -208,9 +216,9 @@ export function findSecrets(text) {
   if (typeof text !== 'string' || text.length === 0) return [];
   const matches = [];
 
-  for (const def of SECRET_PATTERNS) {
-    const flags = def.pattern.flags.includes('g') ? def.pattern.flags : `${def.pattern.flags}g`;
-    const re = new RegExp(def.pattern.source, flags);
+  for (const def of COMPILED_SECRET_PATTERNS) {
+    const re = def.globalPattern;
+    re.lastIndex = 0;
     let m;
     while ((m = re.exec(text)) !== null) {
       const groupIdx = def.groupIndex || 0;
@@ -560,10 +568,12 @@ function buildLockfile(tools, options = {}) {
       description: tool.description,
       inputSchema: tool.inputSchema,
     };
+    const canonicalSchema = canonicalize(normalized.inputSchema);
+    const canonicalNormalized = `{"description":${JSON.stringify(normalized.description)},"inputSchema":${canonicalSchema},"name":${JSON.stringify(normalized.name)}}`;
     toolsMap[tool.name] = {
-      sha256: sha256Hex(canonicalize(normalized)),
+      sha256: sha256Hex(canonicalNormalized),
       descriptionHash: sha256Hex(normalized.description),
-      schemaHash: sha256Hex(canonicalize(normalized.inputSchema)),
+      schemaHash: sha256Hex(canonicalSchema),
       descriptionPreview: makeDescriptionPreview(normalized.description),
     };
   }
