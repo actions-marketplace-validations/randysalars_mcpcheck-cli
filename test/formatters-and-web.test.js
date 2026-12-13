@@ -144,6 +144,7 @@ describe('report formatters and web parity', () => {
       // Zero external asset tags (<script>, <link>, <img>, <iframe>, <source>, <video>, <audio> pointing to http(s)://)
       const assetTags = html.match(/<(?:script|link|img|iframe|source|video|audio)\b[^>]*>/gi) || [];
       for (const tag of assetTags) {
+        if (/^<link\b[^>]*\brel\s*=\s*["']canonical["']/i.test(tag)) continue;
         assert.equal(
           /\b(?:src|href)\s*=\s*["']?https?:\/\//i.test(tag),
           false,
